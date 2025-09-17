@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Welcome Board - Musashi Style</title>
+  <style>
+    :root{
+      --red:#c8102e;
+      --dark:#2b2b2b;
+      --muted:#777;
+      --border: #e6e6e6;
+      --white:#ffffff;
+      --card-padding:22px;
+    }
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:#fff;
+      color:var(--dark);
+    }
+
+    .admin-toggle{
+      position:fixed;
+      left:8px;
+      top:8px;
+      z-index:999;
+      width:44px;
+      height:44px;
+      background:var(--red);
+      color:#fff;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:0 4px 10px rgba(0,0,0,0.12);
+      user-select:none;
+    }
+
+    .admin-panel{
+      position:fixed;
+      left:8px;
+      top:60px;
+      z-index:999;
+      width:320px;
+      max-width:calc(100% - 20px);
+      background:#fff;
+      border-radius:8px;
+      padding:14px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.12);
+      display:none;
+      gap:8px;
+    }
+    .admin-panel label{display:block;font-size:13px;margin-top:8px;color:var(--muted);}
+    .admin-panel input[type="text"],.admin-panel input[type="date"]{
+      width:100%;
+      padding:8px 10px;
+      margin-top:6px;
+      border:1px solid var(--border);
+      border-radius:6px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    .admin-panel .small{font-size:12px;color:#999;margin-top:6px;}
+
+    .btn{display:inline-block;padding:8px 12px;margin-top:10px;border-radius:6px;border:none;
+      background:var(--red);color:#fff;cursor:pointer;font-weight:600;}
+    .btn.ghost{background:#f2f2f2;color:var(--dark);margin-left:8px;}
+
+    .poster-wrap{
+      margin:28px auto;
+      border:6px solid var(--red);
+      box-sizing:border-box;
+      background:var(--white);
+      display:flex;
+      flex-direction:column;
+      min-height:calc(100vh - 80px);
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      border-bottom:6px solid var(--red);
+      padding: 1vh;
+    }
+    .brand{
+      width:150px;
+      background:var(--white);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      padding:18px 12px;
+      box-sizing:border-box;
+    }
+    .brand img.logo{max-width:110px;height:auto;display:block;}
+    .brand .tag{margin-top:6px;font-size:12px;color:var(--muted);text-align:center;}
+
+    .hero{
+      flex:1;
+      min-height:120px;
+      position:relative;
+      display:flex;
+      align-items:flex-end;
+      justify-content:flex-end;
+    }
+    .hero img{width:100%;height:auto;display:block;}
+    .hero .tech{
+      position:absolute;
+      right:12px;
+      bottom:12px;
+      background:rgba(255,255,255,0.9);
+      padding:8px 12px;
+      border-radius:6px;
+      font-weight:700;
+      font-size:12px;
+      letter-spacing:0.6px;
+    }
+
+    .content{padding:var(--card-padding);box-sizing:border-box;flex:1;}
+    .content .welcome{text-align:center;font-size:56px;color:var(--muted);
+      font-weight:800;text-shadow:0 1px 0 #fff;margin:4px 0 12px;}
+    
+    /* Company name lebih besar */
+    .company{
+      text-align:center;
+      color:var(--red);
+      font-weight:900;
+      font-size:52px;
+      margin-bottom:28px;
+    }
+
+    .list{text-align:center;max-width:720px;margin:0 auto;color:var(--dark);}
+    /* Nama lebih besar */
+    .list .person{
+      font-weight:800;
+      font-size:36px;
+      margin:18px 0 6px;
+    }
+    /* Jabatan lebih besar */
+    .list .position{
+      font-weight:600;
+      font-size:28px;
+      color:var(--muted);
+      margin-bottom:14px;
+    }
+
+    /* Tanggal lebih besar */
+    .bottombar{
+      background:var(--red);
+      color:#fff;
+      text-align:center;
+      padding:20px 12px;
+      font-weight:700;
+      font-size:34px;
+      position:relative;
+    }
+
+    @media (max-width:700px){
+      .poster-wrap{margin:14px;border-width:4px;}
+      .brand{width:120px;padding:12px;}
+      .content .welcome{font-size:42px;}
+      .company{font-size:34px;}
+      .list .person{font-size:26px;}
+      .list .position{font-size:20px;}
+      .bottombar{font-size:24px;}
+    }
+
+    .row-list{margin-top:8px;max-height:260px;overflow:auto;}
+    .row{display:flex;gap:8px;margin-top:8px;}
+    .row input{flex:1;}
+    .row .remove{background:#f8d7da;color:#721c24;border-radius:6px;padding:6px 8px;
+      border:none;cursor:pointer;}
+  </style>
+</head>
+<body>
+  <div class="admin-toggle" id="adminToggle" title="Open admin panel">&gt;</div>
+
+  <div class="admin-panel" id="adminPanel" aria-hidden="true">
+    <strong>Admin Panel</strong>
+    <div class="small">Edit instantly. Click "Apply" to update poster.</div>
+
+    <label>Company (PT)</label>
+    <input id="inputCompany" type="text" value="PT. Suzuki Indomobil Motor">
+
+    <label>People (name and position)</label>
+    <div class="row-list" id="peopleList"></div>
+    <button class="btn" id="addPersonBtn" type="button">Add person</button>
+
+    <label>Date</label>
+    <input id="inputDate" type="date" value="2024-12-11">
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn" id="applyBtn" type="button">Apply</button>
+      <button class="btn ghost" id="closeBtn" type="button">Close</button>
+    </div>
+  </div>
+
+  <main class="poster-wrap" role="main" aria-label="Welcome poster">
+    <div class="topbar" role="banner">
+      <div class="hero" id="hero">
+        <img src="./picture.png" alt="Banner picture">
+      </div>
+    </div>
+
+    <section class="content">
+      <div class="welcome">Welcome</div>
+      <div class="company" id="companyName">PT. Suzuki Indomobil Motor</div>
+      <div class="list" id="peopleContainer"></div>
+    </section>
+
+    <footer class="bottombar" id="dateFooter">11 Desember 2024</footer>
+  </main>
+
+  <script>
+    const initialPeople = [
+      { name: "Mr. Masahiro Hanamura", position: "(Section Head Procurement 2W)" },
+      { name: "Mr. Nishii Takao", position: "(Section Head Design Engineering)" },
+      { name: "Mr. Budi Parsanto", position: "(Group Leader)" },
+      { name: "Mr. Arif Kurniawan", position: "(Buyer)" }
+    ];
+
+    const adminToggle=document.getElementById('adminToggle');
+    const adminPanel=document.getElementById('adminPanel');
+    const inputCompany=document.getElementById('inputCompany');
+    const inputDate=document.getElementById('inputDate');
+    const applyBtn=document.getElementById('applyBtn');
+    const closeBtn=document.getElementById('closeBtn');
+    const peopleList=document.getElementById('peopleList');
+    const addPersonBtn=document.getElementById('addPersonBtn');
+
+    const companyNameEl=document.getElementById('companyName');
+    const peopleContainer=document.getElementById('peopleContainer');
+    const dateFooter=document.getElementById('dateFooter');
+
+    adminToggle.addEventListener('click',()=>{
+      const isOpen=adminPanel.style.display==='block';
+      adminPanel.style.display=isOpen?'none':'block';
+      adminPanel.setAttribute('aria-hidden',isOpen?'true':'false');
+    });
+    closeBtn.addEventListener('click',()=>{
+      adminPanel.style.display='none';
+      adminPanel.setAttribute('aria-hidden','true');
+    });
+
+    function renderPeopleRows(data){
+      peopleList.innerHTML='';
+      data.forEach((p,idx)=>{
+        const row=document.createElement('div');
+        row.className='row';
+        row.innerHTML=`
+          <input type="text" class="name" placeholder="Full name" value="${p.name}" />
+          <input type="text" class="position" placeholder="Position" value="${p.position}" />
+          <button class="remove" title="Remove">×</button>
+        `;
+        row.querySelector('.remove').addEventListener('click',()=>{
+          data.splice(idx,1);
+          renderPeopleRows(data);
+        });
+        peopleList.appendChild(row);
+      });
+    }
+
+    function renderPosterPeople(data){
+      peopleContainer.innerHTML='';
+      data.forEach(p=>{
+        const nameEl=document.createElement('div');
+        nameEl.className='person';
+        nameEl.textContent=p.name;
+        peopleContainer.appendChild(nameEl);
+
+        const posEl=document.createElement('div');
+        posEl.className='position';
+        posEl.textContent=p.position;
+        peopleContainer.appendChild(posEl);
+      });
+    }
+
+    let currentPeople=JSON.parse(JSON.stringify(initialPeople));
+    renderPeopleRows(currentPeople);
+    renderPosterPeople(currentPeople);
+
+    addPersonBtn.addEventListener('click',()=>{
+      currentPeople.push({name:"New Name",position:"(Position)"});
+      renderPeopleRows(currentPeople);
+    });
+
+    applyBtn.addEventListener('click',()=>{
+      const rows=Array.from(peopleList.querySelectorAll('.row'));
+      const newPeople=rows.map(r=>{
+        const name=r.querySelector('.name').value.trim()||"Unnamed";
+        const position=r.querySelector('.position').value.trim()||"";
+        return {name,position};
+      });
+      currentPeople=newPeople;
+      renderPosterPeople(currentPeople);
+
+      companyNameEl.textContent=inputCompany.value||"PT ...";
+
+      if(inputDate.value){
+        const date=new Date(inputDate.value);
+        const options={day:'numeric',month:'long',year:'numeric'};
+        dateFooter.textContent=date.toLocaleDateString('id-ID',options);
+      } else {
+        dateFooter.textContent='';
+      }
+
+      adminPanel.style.display='none';
+      adminPanel.setAttribute('aria-hidden','true');
+    });
+  </script>
+</body>
+</html>
